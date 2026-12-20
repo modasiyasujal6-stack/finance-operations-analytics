@@ -1,0 +1,6 @@
+# RAG local environment & secrets
+.venv_rag/
+.env
+chroma_finance_db/
+__pycache__/
+*.pyc
