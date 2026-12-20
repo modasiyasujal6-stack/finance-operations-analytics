@@ -1,18 +1,21 @@
-# 📊 Finance Operations Analytics Dashboard
+# 📊 Finance Operations Analytics Project
 
 <div align="center">
 
-![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge\&logo=python\&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge\&logo=postgresql\&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white)
 ![SQL](https://img.shields.io/badge/SQL-Database-orange?style=for-the-badge)
-![Power BI](https://img.shields.io/badge/Power_BI-F2C811?style=for-the-badge\&logo=powerbi\&logoColor=black)
+![Power BI](https://img.shields.io/badge/Power_BI-F2C811?style=for-the-badge&logo=powerbi&logoColor=black)
 ![DAX](https://img.shields.io/badge/DAX-Business_Logic-blue?style=for-the-badge)
+![Ollama](https://img.shields.io/badge/Ollama-Qwen_2.5-000000?style=for-the-badge&logo=ollama&logoColor=white)
+![ChromaDB](https://img.shields.io/badge/ChromaDB-Vector_DB-FF6F00?style=for-the-badge)
+![RAG](https://img.shields.io/badge/Local_RAG-AI_Assistant-10B981?style=for-the-badge)
 
-### 🚀 End-to-End Finance Analytics Solution
+### 🚀 End-to-End Finance Analytics & Local AI Solution
 
-From **Synthetic Data Generation → PostgreSQL → SQL Transformations → Power BI Dashboard**
+From **Synthetic Data Generation → PostgreSQL → SQL Transformations → Power BI Dashboard → [🤖 Local RAG Assistant](#-local-rag-assistant-ollama--chromadb)**
 
-Transforming raw financial transactions into actionable business insights.
+Transforming raw financial transactions into actionable business insights and natural-language Q&A.
 
 </div>
 
@@ -280,11 +283,78 @@ Business Insights
 
 ---
 
+---
+
+## 🤖 Local RAG Assistant (Ollama + ChromaDB)
+
+To enable natural-language Q&A over finance policies and operational database records **without any cloud API costs or data privacy risks**, this project includes a modular, 100% local Retrieval-Augmented Generation (RAG) pipeline.
+
+### 🏗️ Architecture
+```text
+PostgreSQL (finance_ops) + Policy SOPs (rag_docs/)
+        │
+        ▼  (build_docs_and_ingest.py)
+Ollama (nomic-embed-text) ──► Vector Embeddings ──► ChromaDB (local store)
+                                                          │
+                                                          ▼  (Top-k Retrieval)
+User Question ──► ask_rag.py ──► Ollama (qwen2.5:3b) ──► Grounded Answer + Sources
+```
+
+### 🛠️ Tech Stack (RAG Module)
+* **LLM (Local Inference):** Ollama (`qwen2.5:3b`)
+* **Embeddings:** Ollama (`nomic-embed-text`)
+* **Vector Database:** ChromaDB (`finance_ops_rag` collection)
+* **Structured Data Source:** PostgreSQL (`finance_ops` metadata & memos)
+* **Unstructured Data Source:** Markdown Policy SOPs (`credit_policy.md`, `payables_policy.md`, `budget_policy.md`)
+* **Environment Management:** `python-dotenv`, `pathlib` (root-relative paths)
+
+### ✨ Key Features
+* **100% Local & Private:** Zero external LLM API calls; financial data stays entirely on-premises.
+* **Source Citation:** Every response cites the exact policy document or database source used.
+* **Hallucination Guardrails:** Strict context-only prompting ensures out-of-scope queries return an honest *"I don't know"* instead of fabricated rules.
+
+### 🚀 How to Run Locally
+
+1. **Install RAG dependencies**
+   ```bash
+   pip install -r requirements_rag.txt
+   ```
+
+2. **Configure environment variables**
+   Copy `.env.example` to `.env` and update your local PostgreSQL credentials:
+   ```bash
+   cp .env.example .env
+   ```
+
+3. **Start Ollama & pull required models**
+   ```bash
+   ollama pull nomic-embed-text
+   ollama pull qwen2.5:3b
+   ```
+
+4. **Ingest SOPs & database records into ChromaDB**
+   ```bash
+   python rag/build_docs_and_ingest.py
+   ```
+
+5. **Ask questions via CLI**
+   ```bash
+   python rag/ask_rag.py
+   ```
+
+### 🧪 Sample Verified Queries
+* *"Which SOP applies when a customer has overdue receivables?"* → Retrieves `credit_policy.md` (`> 30 days` overdue → soft hold).
+* *"Which vendors have payment terms under 15 days?"* → Retrieves `payables_policy.md` + matching `vendors_payables` records.
+* *"What does our budget policy say about variance?"* → Retrieves `budget_policy.md` (`> 10%` variance threshold) + `budget_variance` notes.
+* *"What is our refund policy for international shipping?"* → Correctly declines to answer (negative/grounding test passed).
+
+---
+
 # 👨‍💻 Author
 
 ## Sujal Modasiya
 
-Aspiring Data Analyst passionate about Finance Analytics, SQL, Python, and Business Intelligence.
+Data Analyst & Engineer passionate about Finance Analytics, SQL, Python, and Business Intelligence.
 
 This project was built to demonstrate practical skills in building a complete analytics solution from data generation to executive-level reporting.
 
